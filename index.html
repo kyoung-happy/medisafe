@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>메디세이프(MediSafe) | 요양병원 의료분쟁 예방·대응 플랫폼</title>
+  <!-- [수정 포인트] 나눔고딕 웹폰트 (추후 오프라인/사내망 배포 시 시스템 고딕 폴백 적용) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ========================================================================
+       [수정 포인트] 컬러 시스템: 다크 그린(#0b3b2e) + 로열 그린(#1f7a4c)
+       강조/배지/CTA 포인트: 로열 옐로우(#f4c430)
+       ======================================================================== */
+    :root {
+      --dark-green: #0b3b2e;
+      --dark-green-2: #07281f;
+      --royal-green: #1f7a4c;
+      --royal-green-bright: #27935c;
+      --royal-yellow: #f4c430;
+      --royal-yellow-soft: #fff8db;
+      --bg: #f3f7f5;
+      --surface: #ffffff;
+      --text: #10241d;
+      --muted: #4e675d;
+      --border: #cfe0d7;
+      --danger: #b91c1c;
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(11, 59, 46, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Nanum Gothic", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    img { display: block; max-width: 100%; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* 헤더 */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--dark-green);
+      font-weight: 800;
+      font-size: 1.18rem;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--dark-green), var(--royal-green));
+      color: var(--royal-yellow);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .search-form {
+      flex: 1 1 250px;
+      max-width: 400px;
+      display: flex;
+      border: 2px solid var(--royal-green);
+      border-radius: 999px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .search-form input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      padding: 8px 14px;
+      outline: none;
+      font-size: 0.92rem;
+    }
+
+    .search-form button {
+      border: none;
+      background: var(--royal-green);
+      color: #fff;
+      font-weight: 700;
+      padding: 0 16px;
+      cursor: pointer;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary, .btn-outline, .btn-yellow, .btn-danger {
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn-primary { background: var(--royal-green); color: #fff; }
+    .btn-primary:hover { background: var(--royal-green-bright); }
+    .btn-yellow { background: var(--royal-yellow); color: var(--dark-green); }
+    .btn-outline { background: #fff; color: var(--dark-green); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--royal-green); }
+    .btn-danger { background: #fff; color: var(--danger); border-color: #fecaca; }
+    .full { width: 100%; }
+
+    .badge {
+      display: inline-block;
+      min-width: 18px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--royal-yellow);
+      color: var(--dark-green);
+      font-size: 0.75rem;
+      font-weight: 800;
+      margin-left: 4px;
+    }
+
+    /* 상단 탭 메뉴 (추후 sub/ 파일 분리 대응 주석) */
+    .site-nav {
+      background: linear-gradient(90deg, var(--dark-green), var(--royal-green));
+      color: #fff;
+    }
+
+    .nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 16px;
+    }
+
+    .nav-tab {
+      background: rgba(255, 255, 255, 0.1);
+      color: #eef7f2;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 7px;
+      padding: 7px 13px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.2); }
+    .nav-tab.active {
+      background: var(--royal-yellow);
+      color: var(--dark-green);
+      border-color: var(--royal-yellow);
+    }
+
+    /* 히어로 4장 교차 슬라이드 (6초 간격) */
+    .hero-section { background: var(--dark-green-2); }
+    .slider-wrapper {
+      position: relative;
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .slides {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 6;
+      min-height: 250px;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      pointer-events: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .slide-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 22px 30px;
+      background: linear-gradient(90deg, rgba(7, 40, 31, 0.9) 0%, rgba(11, 59, 46, 0.62) 58%, rgba(7, 40, 31, 0.22) 100%);
+      color: #fff;
+    }
+
+    .slide-tag {
+      align-self: flex-start;
+      background: var(--royal-yellow);
+      color: var(--dark-green);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .slide-overlay h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.25rem, 3vw, 2.15rem);
+      line-height: 1.25;
+      font-weight: 800;
+    }
+
+    .slide-overlay p {
+      margin: 0 0 14px;
+      max-width: 600px;
+      font-size: clamp(0.86rem, 1.4vw, 1.02rem);
+      color: #e2f1ea;
+    }
+
+    .slider-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 3;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .dot.active {
+      width: 26px;
+      border-radius: 999px;
+      background: var(--royal-yellow);
+    }
+
+    /* 운영 기준 스트립 */
+    .policy-strip {
+      background: #e6f2ec;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .policy-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 24px;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      color: var(--dark-green);
+    }
+
+    /* 뷰 전환 */
+    .view-section { display: none; padding: 28px 0 48px; }
+    .view-section.active { display: block; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 { margin: 0; color: var(--dark-green); font-size: 1.42rem; }
+    .section-sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--dark-green);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--dark-green);
+      color: var(--royal-yellow);
+      border-color: var(--dark-green);
+    }
+
+    /* 강의 그리드 */
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .course-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+    }
+
+    .course-thumb { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--dark-green); }
+    .course-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .course-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); }
+    .module-pill { background: #e6f2ec; color: var(--dark-green); font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .course-title { margin: 0; font-size: 1rem; color: var(--dark-green); }
+    .course-status { font-size: 0.82rem; color: var(--royal-green); font-weight: 700; }
+    .course-price { margin-top: auto; font-size: 1.06rem; font-weight: 800; color: var(--dark-green); }
+    .course-subprice { font-size: 0.78rem; color: var(--muted); }
+    .course-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* 카드 & 폼 */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card h3 { margin-top: 0; color: var(--dark-green); }
+
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .stack-form { display: flex; flex-direction: column; gap: 12px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 0.88rem; font-weight: 700; color: var(--dark-green); }
+    input, select, textarea {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.94rem;
+      background: #fff;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+
+    .tier-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+    .tier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--royal-green);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .tier-rate { font-size: 1.25rem; font-weight: 800; color: var(--dark-green); margin: 4px 0; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+    th { background: #e6f2ec; color: var(--dark-green); font-weight: 800; }
+
+    pre.sql-box {
+      background: var(--dark-green-2);
+      color: #dcf5e8;
+      padding: 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+
+    /* 푸터 */
+    .site-footer { background: var(--dark-green); color: #dcebe3; padding: 26px 0; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .footer-brand { color: var(--royal-yellow); font-size: 1.05rem; }
+    .footer-inner p { margin: 4px 0 0; font-size: 0.85rem; }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 40, 31, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal-card {
+      position: relative;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-wide { max-width: 700px; }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      border: none;
+      background: transparent;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .form-error { margin: 0; color: var(--danger); font-size: 0.85rem; min-height: 1.2em; }
+
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    .cart-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .qty-controls { display: inline-flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 700; }
+    .cart-summary { margin-top: 16px; padding: 14px; background: var(--royal-yellow-soft); border-radius: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .order-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--dark-green);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 980px) {
+      .course-grid, .tier-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .course-grid, .tier-grid, .form-grid-2, .detail-grid { grid-template-columns: 1fr; }
+      .search-form { order: 3; flex: 1 1 100%; max-width: 100%; }
+      .slide-overlay { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#courses" class="brand" id="logoLink">
+        <span class="brand-mark">MS</span>
+        <span>메디세이프</span>
+      </a>
+      <form class="search-form" id="searchForm" role="search">
+        <input type="search" id="searchInput" placeholder="강의명·고위험군·모듈 검색" aria-label="강의 검색" />
+        <button type="submit">검색</button>
+      </form>
+      <div class="header-actions" id="authActions"></div>
+    </div>
+  </header>
+
+  <!-- [수정 포인트] 추후 sub/ 폴더 분리 시 각 탭을 sub/courses.html, sub/consult.html 등으로 매핑 -->
+  <nav class="site-nav" aria-label="주요 메뉴">
+    <div class="container nav-inner">
+      <button type="button" class="nav-tab active" data-view="courses">교육과정</button>
+      <button type="button" class="nav-tab" data-view="consult">전문가 자문 신청</button>
+      <button type="button" class="nav-tab" data-view="cases">사건·이력 관리</button>
+      <button type="button" class="nav-tab" data-view="mypage">마이페이지</button>
+      <button type="button" class="nav-tab" data-view="references">참고문헌·통계</button>
+    </div>
+  </nav>
+
+  <!-- 히어로 4장 교차 슬라이드 (첫 화면) -->
+  <section class="hero-section" aria-label="메디세이프 주요 안내 슬라이드">
+    <div class="slider-wrapper">
+      <div class="slides" id="heroSlides">
+        <article class="slide active">
+          <img id="slideImg0" alt="2027 의료사고 설명의무 대비 예방교육" />
+          <div class="slide-overlay">
+            <span class="slide-tag">2027. 5. 27. 설명의무 대비</span>
+            <h1>중소형 요양병원 의료분쟁<br />예방교육부터 자문 연계까지</h1>
+            <p>100~299병상 요양병원 종사자를 위한 실무형 마이크로러닝 &amp; 전문가 대응 체계</p>
+          </div>
+        </article>
+        <article class="slide">
+          <img id="slideImg1" alt="총 20차시 4개 모듈 마이크로러닝" />
+          <div class="slide-overlay">
+            <span class="slide-tag">총 20차시 · 4개 모듈</span>
+            <h1>15~20분 마이크로러닝<br />진도율 80% 이상 수료 기준</h1>
+            <p>낙상·욕창·투약오류·흡인 예방과 차시별 확인 퀴즈로 인증평가까지 대비</p>
+          </div>
+        </article>
+        <article class="slide">
+          <img id="slideImg2" alt="의료·법률 전문가 자문 연계" />
+          <div class="slide-overlay">
+            <span class="slide-tag">맞춤형 자문 연계</span>
+            <h1>사고 발생 시 전문가 상담<br />의료·법률 자문 원스톱 매칭</h1>
+            <p>일반 상담부터 심층 자문 의뢰까지 사건 단위 대응 흐름을 표준화</p>
+          </div>
+        </article>
+        <article class="slide">
+          <img id="slideImg3" alt="기관별 사건 및 자문 이력 통합 관리" />
+          <div class="slide-overlay">
+            <span class="slide-tag">통합 이력 관리</span>
+            <h1>사건 경위·자문 결과·수료 현황<br />기관별 보안 기록 보관</h1>
+            <p>초기 대응 골든타임 확보와 분쟁 전환 리스크 최소화를 지원</p>
+          </div>
+        </article>
+      </div>
+      <div class="slider-dots" id="sliderDots" aria-label="슬라이드 선택"></div>
+    </div>
+  </section>
+
+  <div class="policy-strip">
+    <div class="container policy-inner">
+      <span>수료기준: <strong>총 20차시 · 진도율 80% 이상 · 퀴즈</strong></span>
+      <span>사업주훈련 참고: <strong>연 20만 원 기준 · 기관 10%(2만 원) 부담 구조</strong></span>
+      <span>가입 혜택: <strong>3,000P 지급 · 등급별 1~7% 적립</strong></span>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- 1. 교육과정(홈) -->
+    <section id="view-courses" class="view-section active">
+      <div class="section-head">
+        <div>
+          <h2 id="courseHeading">대표 교육과정 (4개 모듈 · 8강)</h2>
+          <p class="section-sub" id="courseCountLabel">총 8개 강의</p>
+        </div>
+        <div class="filter-bar" id="moduleFilterBar"></div>
+      </div>
+
+      <div class="course-grid" id="courseGrid"></div>
+
+      <div class="tier-grid" id="tierGrid"></div>
+    </section>
+
+    <!-- 2. 전문가 자문 신청 -->
+    <section id="view-consult" class="view-section">
+      <div class="card">
+        <h3>전문가 자문 신청 (의료자문 · 법률자문 · 통합)</h3>
+        <p class="section-sub" style="margin-bottom:14px;">사고 경위와 고위험군을 등록하면 사건·이력 관리 탭에 즉시 반영됩니다.</p>
+        <form id="consultForm" class="stack-form">
+          <div class="form-grid-2">
+            <label>기관명(요양병원)
+              <input type="text" id="consultHospital" required placeholder="예: 푸른빛요양병원 (180병상)" />
+            </label>
+            <label>고위험군 구분
+              <select id="consultRiskGroup">
+                <option value="낙상">낙상</option>
+                <option value="욕창">욕창</option>
+                <option value="투약오류">투약오류</option>
+                <option value="흡인">흡인</option>
+                <option value="설명·동의 분쟁">설명·동의 분쟁</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-grid-2">
+            <label>자문 유형
+              <select id="consultType">
+                <option value="일반상담">일반상담 (초기 검토)</option>
+                <option value="의료자문 연계">의료자문 연계</option>
+                <option value="법률자문 연계">법률자문 연계</option>
+                <option value="통합 자문">통합 자문 (의료+법률)</option>
+              </select>
+            </label>
+            <label>연계 경로
+              <select id="consultRoute">
+                <option value="심층자문 연계">심층자문 연계</option>
+                <option value="일반 상담 종결">일반 상담 종결</option>
+              </select>
+            </label>
+          </div>
+          <label>사고 경위 및 요청 사항
+            <textarea id="consultSummary" required placeholder="발생 시점, 환자 상태 변화, 설명·기록 현황을 입력하세요."></textarea>
+          </label>
+          <button type="submit" class="btn-primary">자문 신청 및 사건 등록</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. 사건·이력 관리 -->
+    <section id="view-cases" class="view-section">
+      <div class="card">
+        <h3>사건·자문 이력 통합 관리</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>접수번호</th>
+                <th>기관명</th>
+                <th>고위험군</th>
+                <th>자문 유형</th>
+                <th>대응 경로</th>
+                <th>상태 변경</th>
+              </tr>
+            </thead>
+            <tbody id="casesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 마이페이지 -->
+    <section id="view-mypage" class="view-section">
+      <div class="card" id="myPagePanel"></div>
+    </section>
+
+    <!-- 5. 참고문헌·통계 -->
+    <section id="view-references" class="view-section">
+      <div class="card">
+        <h3>법적·시장 근거 및 참고문헌</h3>
+        <ul>
+          <li><strong>의료분쟁 조정·중재 통계:</strong> 2025년 신청 2,605건(전년 대비 24.7% 증가) — 한국의료분쟁조정중재원 통계연보 기준.</li>
+          <li><strong>설명의무 법제화:</strong> 의료사고 발생 시 환자·보호자 설명의무(2027. 5. 27. 시행 예정) 대비 교육·초기 대응 체계.</li>
+          <li><strong>목표 시장 규모:</strong> 국내 요양병원 중 100~299병상 중소형 병원 비중(약 79%) 중심 대응.</li>
+          <li><strong>교육·지원 구조:</strong> 총 20차시(15~20분 마이크로러닝, 진도율 80% 이상 수료), 사업주 직업능력개발훈련 지원(연 20만 원 기준, 기관 부담 10% = 2만 원 구조).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Supabase 이관용 SQL 스키마 (schema.sql)</h3>
+        <pre class="sql-box" id="supabaseSqlBox"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong class="footer-brand">메디세이프 (MediSafe)</strong>
+        <p>중소형 요양병원 의료분쟁 예방·대응 토탈솔루션 (체험 결제·로컬스토리지 데모)</p>
+      </div>
+      <p>© 2026 MediSafe. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- 모달: 로그인 / 회원가입 / 상세 / 장바구니 -->
+  <div class="modal-backdrop" id="loginModal" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close="loginModal">×</button>
+      <h3>로그인</h3>
+      <form id="loginForm" class="stack-form">
+        <label>아이디 <input type="text" id="loginId" required /></label>
+        <label>비밀번호 <input type="password" id="loginPw" required /></label>
+        <button type="submit" class="btn-primary full">로그인</button>
+        <p class="form-error" id="loginError"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="signupModal" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close="signupModal">×</button>
+      <h3>회원가입 (3,000P 지급)</h3>
+      <form id="signupForm" class="stack-form">
+        <label>이름 <input type="text" id="signupName" required placeholder="예: 오영선" /></label>
+        <label>소속 기관/부서 <input type="text" id="signupOrg" required placeholder="예: 간호부 / 원무과" /></label>
+        <label>아이디 <input type="text" id="signupId" required /></label>
+        <label>비밀번호 <input type="password" id="signupPw" required minlength="4" /></label>
+        <button type="submit" class="btn-primary full">가입하고 3,000P 받기</button>
+        <p class="form-error" id="signupError"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <div class="modal-card modal-wide">
+      <button type="button" class="modal-close" data-close="detailModal">×</button>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="cartModal" hidden>
+    <div class="modal-card modal-wide">
+      <button type="button" class="modal-close" data-close="cartModal">×</button>
+      <h3>장바구니 &amp; 체험 결제</h3>
+      <div id="cartBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       [Supabase 이관용 마스터 데이터]
+       실제 연동 시 아래 배열들을 Supabase 테이블(modules, courses, member_tiers)로 치환
+       ======================================================================== */
+    const MODULES = [
+      { id: "전체", label: "전체 (4개 모듈)" },
+      { id: "모듈1", label: "모듈1 · 안전사고 예방·고위험군" },
+      { id: "모듈2", label: "모듈2 · 2027 설명의무·소통" },
+      { id: "모듈3", label: "모듈3 · 골든타임 대응·기록" },
+      { id: "모듈4", label: "모듈4 · 분쟁 사례·실전대응" }
+    ];
+
+    const svgData = (svg) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+
+    /* [수정 포인트] 추후 img/slide1.svg ~ img/slide4.svg 파일로 교체 가능 */
+    const HERO_SLIDE_SVGS = [
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 450"><rect width="1200" height="450" fill="#0b3b2e"/><circle cx="950" cy="225" r="175" fill="#1f7a4c" opacity="0.55"/><path d="M950 95l98 40v84c0 68-42 114-98 140-56-26-98-72-98-140v-84z" fill="#f4c430"/><path d="M950 165v96M902 213h96" stroke="#0b3b2e" stroke-width="20" stroke-linecap="round"/></svg>`,
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 450"><rect width="1200" height="450" fill="#0b3b2e"/><rect x="815" y="100" width="270" height="250" rx="22" fill="#1f7a4c"/><rect x="855" y="145" width="190" height="24" rx="8" fill="#f4c430"/><rect x="855" y="195" width="150" height="20" rx="8" fill="#dcf5e8"/><rect x="855" y="235" width="170" height="20" rx="8" fill="#dcf5e8"/><rect x="855" y="275" width="120" height="20" rx="8" fill="#f4c430"/></svg>`,
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 450"><rect width="1200" height="450" fill="#0b3b2e"/><circle cx="950" cy="225" r="165" fill="#155839"/><polyline points="770,235 855,235 895,140 945,320 995,175 1035,235 1130,235" fill="none" stroke="#f4c430" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 450"><rect width="1200" height="450" fill="#0b3b2e"/><rect x="855" y="190" width="190" height="145" rx="18" fill="#f4c430"/><path d="M895 190v-42a55 55 0 0 1 110 0v42" fill="none" stroke="#dcf5e8" stroke-width="18"/><circle cx="950" cy="260" r="18" fill="#0b3b2e"/></svg>`
+    ];
+
+    const COURSE_SVG = (label) => svgData(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300"><rect width="480" height="300" fill="#0b3b2e"/><rect x="24" y="24" width="432" height="252" rx="16" fill="#1f7a4c"/><circle cx="240" cy="112" r="44" fill="#f4c430"/><path d="M240 88v48M216 112h48" stroke="#0b3b2e" stroke-width="10" stroke-linecap="round"/><text x="240" y="218" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="22" font-weight="700">${label}</text></svg>`
+    );
+
+    const PRODUCTS = [
+      { id: 1, name: "낙상·욕창 예방 및 고위험군 체크리스트", category: "모듈1", price: 200000, stock: 50, lessons: "1~3차시", progress: 85, quizPassed: true, image: COURSE_SVG("낙상·욕창 예방"), desc: "고령 입원환자의 낙상·욕창 위험 조기 징후 포착과 예방 프로세스를 다룹니다." },
+      { id: 2, name: "투약오류·흡인 사고 방지 실무", category: "모듈1", price: 200000, stock: 45, lessons: "4~5차시", progress: 60, quizPassed: false, image: COURSE_SVG("투약·흡인 관리"), desc: "고위험 약물 이중 확인 및 연하·흡인 예방 절차를 사례로 학습합니다." },
+      { id: 3, name: "2027 의료사고 설명의무 핵심 이해", category: "모듈2", price: 200000, stock: 60, lessons: "6~8차시", progress: 100, quizPassed: true, image: COURSE_SVG("2027 설명의무"), desc: "설명 시 전달해야 할 핵심 정보 항목·순서와 의무기록화 기준을 안내합니다." },
+      { id: 4, name: "보호자 공감 소통 및 동의 시뮬레이션", category: "모듈2", price: 200000, stock: 40, lessons: "9~10차시", progress: 40, quizPassed: false, image: COURSE_SVG("보호자 소통"), desc: "갈등 상황에서 분쟁 전환을 낮추는 설명 태도와 표현 기준을 연습합니다." },
+      { id: 5, name: "골든타임 응급처치 및 원내 보고 체계", category: "모듈3", price: 200000, stock: 55, lessons: "11~13차시", progress: 80, quizPassed: true, image: COURSE_SVG("골든타임 대응"), desc: "사고 직후 환자 안전 확보, 유관부서 보고 및 초기 대응 순서를 정리합니다." },
+      { id: 6, name: "경과 기록 작성 및 정당한 보완·수정", category: "모듈3", price: 200000, stock: 50, lessons: "14~15차시", progress: 20, quizPassed: false, image: COURSE_SVG("기록 관리"), desc: "사고 경위·처치 기록 원칙과 누락·오류 발생 시 보완 절차를 다룹니다." },
+      { id: 7, name: "요양병원 주요 분쟁·조정 사례 분석", category: "모듈4", price: 200000, stock: 35, lessons: "16~18차시", progress: 90, quizPassed: true, image: COURSE_SVG("분쟁 사례 분석"), desc: "소송 전환 원인을 분석하고 자문 의뢰 기준 및 기초자료를 정리합니다." },
+      { id: 8, name: "합의 판단 및 사건 이력 통합 관리", category: "모듈4", price: 200000, stock: 30, lessons: "19~20차시", progress: 0, quizPassed: false, image: COURSE_SVG("이력 통합 관리"), desc: "자문 결과 공유, 원내 개선 대책 수립 및 기관별 이력 관리 체계를 익힙니다." }
+    ];
+
+    const MEMBER_TIERS = [
+      { level: 1, name: "기본 기관", minSpent: 0, rate: 0.01, desc: "가입 즉시 기본 등급 (1% 적립)" },
+      { level: 2, name: "협력 병동", minSpent: 400000, rate: 0.03, desc: "누적 40만 원 이상 (3% 적립)" },
+      { level: 3, name: "인증 리더", minSpent: 1000000, rate: 0.05, desc: "누적 100만 원 이상 (5% 적립)" },
+      { level: 4, name: "파트너 기관", minSpent: 2000000, rate: 0.07, desc: "누적 200만 원 이상 (7% 적립)" }
+    ];
+
+    const SUPABASE_SQL = `create table if not exists public.courses (
+  id bigint primary key,
+  name text not null,
+  module_code text not null,
+  price integer not null,
+  stock integer not null default 0,
+  lessons text,
+  created_at timestamptz default now()
+);
+
+create table if not exists public.consult_cases (
+  id uuid primary key default gen_random_uuid(),
+  case_no text not null unique,
+  hospital_name text not null,
+  risk_group text not null,
+  consult_type text not null,
+  route_status text not null,
+  summary text not null,
+  created_at timestamptz default now()
+);
+
+alter table public.courses enable row level security;
+alter table public.consult_cases enable row level security;`;
+
+    const SIGNUP_BONUS = 3000;
+    const KEYS = {
+      users: "medisafe_users_v2",
+      currentUser: "medisafe_user_v2",
+      cart: "medisafe_cart_v2",
+      cases: "medisafe_cases_v2"
+    };
+
+    const DEFAULT_CASES = [
+      { caseNo: "MS-2601", hospital: "한빛요양병원", riskGroup: "낙상", consultType: "의료자문 연계", route: "심층자문 연계", summary: "야간 이동 중 낙상 경과 및 의무기록 검토 요청" },
+      { caseNo: "MS-2602", hospital: "서남실버병원", riskGroup: "설명·동의 분쟁", consultType: "일반상담", route: "일반 상담 종결", summary: "보호자 설명 시점 확인 및 안내 문구 점검" }
+    ];
+
+    let activeModule = "전체";
+    let searchKeyword = "";
+    let slideIdx = 0;
+    let slideTimer = null;
+
+    const readJson = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
+    const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const fmtWon = (n) => `${Number(n).toLocaleString("ko-KR")}원`;
+    const fmtPoint = (n) => `${Number(n).toLocaleString("ko-KR")}P`;
+
+    const getUsers = () => readJson(KEYS.users, []);
+    const saveUsers = (u) => writeJson(KEYS.users, u);
+    const getCurrentUser = () => getUsers().find((u) => u.id === localStorage.getItem(KEYS.currentUser)) || null;
+    const updateUser = (updated) => saveUsers(getUsers().map((u) => (u.id === updated.id ? updated : u)));
+    const getTier = (spent = 0) => MEMBER_TIERS.reduce((acc, t) => (spent >= t.minSpent ? t : acc), MEMBER_TIERS[0]);
+    const getCart = () => readJson(KEYS.cart, []);
+    const saveCart = (c) => { writeJson(KEYS.cart, c); renderAuthHeader(); };
+    const getCases = () => {
+      const stored = localStorage.getItem(KEYS.cases);
+      if (!stored) { writeJson(KEYS.cases, DEFAULT_CASES); return [...DEFAULT_CASES]; }
+      return readJson(KEYS.cases, []);
+    };
+    const saveCases = (c) => writeJson(KEYS.cases, c);
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+    const openModal = (id) => (document.getElementById(id).hidden = false);
+    const closeModal = (id) => (document.getElementById(id).hidden = true);
+
+    function switchView(viewName) {
+      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.view === viewName));
+      document.querySelectorAll(".view-section").forEach((s) => s.classList.toggle("active", s.id === `view-${viewName}`));
+      if (viewName === "cases") renderCases();
+      if (viewName === "mypage") renderMyPage();
+    }
+
+    function renderAuthHeader() {
+      const wrap = document.getElementById("authActions");
+      const user = getCurrentUser();
+      const count = getCart().reduce((s, i) => s + i.qty, 0);
+      if (user) {
+        wrap.innerHTML = `
+          <span style="font-size:0.86rem;font-weight:700;color:var(--dark-green);">${user.name} (${fmtPoint(user.points)})</span>
+          <button type="button" class="btn-outline" id="hdrLogoutBtn">로그아웃</button>
+          <button type="button" class="btn-primary" id="hdrCartBtn">장바구니 <span class="badge">${count}</span></button>
+        `;
+        document.getElementById("hdrLogoutBtn").addEventListener("click", () => {
+          localStorage.removeItem(KEYS.currentUser);
+          renderAuthHeader();
+          renderMyPage();
+          toast("로그아웃되었습니다.");
+        });
+      } else {
+        wrap.innerHTML = `
+          <button type="button" class="btn-outline" id="hdrLoginBtn">로그인</button>
+          <button type="button" class="btn-yellow" id="hdrSignupBtn">회원가입</button>
+          <button type="button" class="btn-primary" id="hdrCartBtn">장바구니 <span class="badge">${count}</span></button>
+        `;
+        document.getElementById("hdrLoginBtn").addEventListener("click", () => openModal("loginModal"));
+        document.getElementById("hdrSignupBtn").addEventListener("click", () => openModal("signupModal"));
+      }
+      document.getElementById("hdrCartBtn").addEventListener("click", () => { renderCart(); openModal("cartModal"); });
+    }
+
+    function renderModuleFilters() {
+      const bar = document.getElementById("moduleFilterBar");
+      bar.innerHTML = MODULES.map((m) =>
+        `<button type="button" class="filter-chip ${activeModule === m.id ? "active" : ""}" data-mod="${m.id}">${m.label}</button>`
+      ).join("");
+      bar.querySelectorAll("[data-mod]").forEach((b) => b.addEventListener("click", () => {
+        activeModule = b.dataset.mod;
+        renderModuleFilters();
+        renderCourses();
+      }));
+    }
+
+    function renderCourses() {
+      const kw = searchKeyword.trim().toLowerCase();
+      const list = PRODUCTS.filter((p) =>
+        (activeModule === "전체" || p.category === activeModule) &&
+        (!kw || p.name.toLowerCase().includes(kw) || p.desc.toLowerCase().includes(kw) || p.lessons.toLowerCase().includes(kw))
+      );
+      document.getElementById("courseCountLabel").textContent = `총 ${list.length}개 강의`;
+      const grid = document.getElementById("courseGrid");
+      grid.innerHTML = list.length ? list.map((p) => {
+        const copay = Math.round(p.price * 0.1);
+        const passText = p.progress >= 80 ? "수료기준 충족" : "진도 보완 필요";
+        return `
+          <article class="course-card">
+            <img src="${p.image}" alt="${p.name}" class="course-thumb" />
+            <div class="course-body">
+              <div class="course-meta"><span class="module-pill">${p.category}</span><span>${p.lessons}</span></div>
+              <h3 class="course-title">${p.name}</h3>
+              <div class="course-status">진도 ${p.progress}% · 퀴즈 ${p.quizPassed ? "완료" : "미완료"} (${passText})</div>
+              <div class="course-price">${fmtWon(p.price)}</div>
+              <div class="course-subprice">기관 10% 부담 참고: ${fmtWon(copay)}</div>
+              <div class="course-actions">
+                <button type="button" class="btn-outline" data-detail="${p.id}">상세</button>
+                <button type="button" class="btn-primary" data-add="${p.id}">담기</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("") : `<p style="grid-column:1/-1;text-align:center;color:var(--muted);">검색 조건에 맞는 강의가 없습니다.</p>`;
+
+      grid.querySelectorAll("[data-detail]").forEach((b) => b.addEventListener("click", () => openDetail(Number(b.dataset.detail))));
+      grid.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", () => addToCart(Number(b.dataset.add))));
+    }
+
+    function renderTiers() {
+      document.getElementById("tierGrid").innerHTML = MEMBER_TIERS.map((t) => `
+        <div class="tier-card">
+          <strong>Lv.${t.level} ${t.name}</strong>
+          <div class="tier-rate">${Math.round(t.rate * 100)}% 적립</div>
+          <p style="margin:0;font-size:0.84rem;color:var(--muted);">${t.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    function openDetail(id) {
+      const p = PRODUCTS.find((x) => x.id === id);
+      if (!p) return;
+      document.getElementById("detailBody").innerHTML = `
+        <div class="detail-grid">
+          <img src="${p.image}" alt="${p.name}" style="border-radius:10px;" />
+          <div>
+            <span class="module-pill">${p.category} · ${p.lessons}</span>
+            <h3 style="margin:8px 0;color:var(--dark-green);">${p.name}</h3>
+            <p style="color:var(--muted);font-size:0.92rem;">${p.desc}</p>
+            <p style="font-size:0.88rem;">진도율: <strong>${p.progress}%</strong> · 확인 퀴즈: <strong>${p.quizPassed ? "통과" : "대기"}</strong> · 정원: ${p.stock}석</p>
+            <p style="font-size:1.2rem;font-weight:800;color:var(--dark-green);">${fmtWon(p.price)}</p>
+            <button type="button" class="btn-primary full" id="modalAddBtn">장바구니 담기</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("modalAddBtn").addEventListener("click", () => { addToCart(p.id); closeModal("detailModal"); });
+      openModal("detailModal");
+    }
+
+    function addToCart(id) {
+      const cart = getCart();
+      const found = cart.find((c) => c.id === id);
+      if (found) found.qty += 1; else cart.push({ id, qty: 1 });
+      saveCart(cart);
+      toast("장바구니에 담았습니다.");
+    }
+
+    function renderCart() {
+      const cart = getCart();
+      const body = document.getElementById("cartBody");
+      if (!cart.length) { body.innerHTML = `<p style="color:var(--muted);">장바구니가 비어 있습니다.</p>`; return; }
+
+      let total = 0;
+      const rows = cart.map((item) => {
+        const p = PRODUCTS.find((x) => x.id === item.id);
+        if (!p) return "";
+        const sub = p.price * item.qty;
+        total += sub;
+        return `
+          <div class="cart-item">
+            <div><strong>${p.name}</strong><div style="font-size:0.84rem;color:var(--muted);">${fmtWon(p.price)} / 개</div></div>
+            <div class="qty-controls">
+              <button type="button" class="qty-btn" data-m="${p.id}">-</button>
+              <span>${item.qty}</span>
+              <button type="button" class="qty-btn" data-p="${p.id}">+</button>
+              <strong style="min-width:96px;text-align:right;">${fmtWon(sub)}</strong>
+              <button type="button" class="btn-danger" data-d="${p.id}">삭제</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const user = getCurrentUser();
+      const tier = user ? getTier(user.totalSpent) : MEMBER_TIERS[0];
+      const expectedPoint = Math.floor(total * tier.rate);
+
+      body.innerHTML = `
+        ${rows}
+        <div class="cart-summary">
+          <div style="display:flex;justify-content:space-between;"><span>합계</span><strong>${fmtWon(total)}</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.86rem;color:var(--muted);"><span>기관 10% 부담 참고</span><strong>${fmtWon(Math.round(total * 0.1))}</strong></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.86rem;color:var(--dark-green);"><span>예상 적립 (${tier.name} ${Math.round(tier.rate * 100)}%)</span><strong>+${fmtPoint(expectedPoint)}</strong></div>
+          <button type="button" class="btn-primary full" id="demoPayBtn" style="margin-top:8px;">체험 결제 (주문 내역 저장)</button>
+        </div>
+      `;
+
+      body.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => {
+        saveCart(getCart().map((c) => (c.id === Number(b.dataset.m) ? { ...c, qty: Math.max(1, c.qty - 1) } : c)));
+        renderCart();
+      }));
+      body.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => {
+        saveCart(getCart().map((c) => (c.id === Number(b.dataset.p) ? { ...c, qty: c.qty + 1 } : c)));
+        renderCart();
+      }));
+      body.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => {
+        saveCart(getCart().filter((c) => c.id !== Number(b.dataset.d)));
+        renderCart();
+      }));
+      document.getElementById("demoPayBtn").addEventListener("click", handleDemoPay);
+    }
+
+    function handleDemoPay() {
+      const user = getCurrentUser();
+      if (!user) { closeModal("cartModal"); openModal("loginModal"); toast("로그인 후 체험 결제가 가능합니다."); return; }
+      const cart = getCart();
+      if (!cart.length) return;
+
+      const items = cart.map((c) => { const p = PRODUCTS.find((x) => x.id === c.id); return { name: p.name, qty: c.qty, price: p.price }; });
+      const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const tier = getTier(user.totalSpent);
+      const earned = Math.floor(total * tier.rate);
+
+      user.totalSpent = (user.totalSpent || 0) + total;
+      user.points = (user.points || 0) + earned;
+      user.orders = [{ orderNo: `ORD-${Date.now().toString().slice(-5)}`, date: new Date().toLocaleString("ko-KR"), items, total, earned }, ...(user.orders || [])];
+      updateUser(user);
+      saveCart([]);
+      closeModal("cartModal");
+      toast(`체험 결제 완료! ${fmtPoint(earned)} 적립됨`);
+      if (document.getElementById("view-mypage").classList.contains("active")) renderMyPage();
+    }
+
+    function renderCases() {
+      const cases = getCases();
+      const tbody = document.getElementById("casesTableBody");
+      tbody.innerHTML = cases.map((c, idx) => `
+        <tr>
+          <td><strong>${c.caseNo}</strong></td>
+          <td>${c.hospital}</td>
+          <td>${c.riskGroup}</td>
+          <td>${c.consultType}</td>
+          <td>${c.route}</td>
+          <td>
+            <select data-case-idx="${idx}">
+              <option value="일반 상담 종결" ${c.route === "일반 상담 종결" ? "selected" : ""}>일반 상담 종결</option>
+              <option value="심층자문 연계" ${c.route === "심층자문 연계" ? "selected" : ""}>심층자문 연계</option>
+              <option value="자문 완료" ${c.route === "자문 완료" ? "selected" : ""}>자문 완료</option>
+            </select>
+          </td>
+        </tr>
+      `).join("");
+      tbody.querySelectorAll("[data-case-idx]").forEach((sel) => sel.addEventListener("change", () => {
+        const list = getCases();
+        list[Number(sel.dataset.caseIdx)].route = sel.value;
+        saveCases(list);
+        toast("사건 대응 경로가 업데이트되었습니다.");
+      }));
+    }
+
+    function renderMyPage() {
+      const panel = document.getElementById("myPagePanel");
+      const user = getCurrentUser();
+      if (!user) {
+        panel.innerHTML = `<h3>마이페이지</h3><p style="color:var(--muted);">로그인 후 등급·포인트·체험 결제 내역을 확인할 수 있습니다.</p><button type="button" class="btn-primary" id="mpLoginBtn">로그인하기</button>`;
+        document.getElementById("mpLoginBtn").addEventListener("click", () => openModal("loginModal"));
+        return;
+      }
+      const tier = getTier(user.totalSpent);
+      const orders = (user.orders || []).map((o) => `
+        <div class="order-card">
+          <div style="display:flex;justify-content:space-between;font-size:0.86rem;"><strong>${o.orderNo}</strong><span>${o.date}</span></div>
+          <div style="margin:4px 0;font-size:0.9rem;">${o.items.map((i) => `${i.name} × ${i.qty}`).join(", ")}</div>
+          <div style="font-size:0.88rem;color:var(--dark-green);">결제 ${fmtWon(o.total)} · 적립 +${fmtPoint(o.earned)}</div>
+        </div>
+      `).join("") || `<p style="color:var(--muted);">체험 결제 내역이 없습니다.</p>`;
+
+      panel.innerHTML = `
+        <h3>${user.name} (${user.org})</h3>
+        <p style="font-size:0.92rem;color:var(--dark-green);">등급: <strong>Lv.${tier.level} ${tier.name} (${Math.round(tier.rate * 100)}%)</strong> · 보유 포인트: <strong>${fmtPoint(user.points)}</strong> · 누적 결제: <strong>${fmtWon(user.totalSpent)}</strong></p>
+        <h4 style="margin-top:18px;color:var(--dark-green);">주문 내역</h4>
+        ${orders}
+      `;
+    }
+
+    function initSlider() {
+      HERO_SLIDE_SVGS.forEach((svg, i) => {
+        const img = document.getElementById(`slideImg${i}`);
+        if (img) img.src = svgData(svg);
+      });
+      const slides = document.querySelectorAll(".slide");
+      const dotsWrap = document.getElementById("sliderDots");
+      dotsWrap.innerHTML = Array.from(slides).map((_, i) => `<button type="button" class="dot ${i === 0 ? "active" : ""}" aria-label="${i + 1}번 슬라이드"></button>`).join("");
+      const dots = dotsWrap.querySelectorAll(".dot");
+      const go = (i) => {
+        slideIdx = (i + slides.length) % slides.length;
+        slides.forEach((s, k) => s.classList.toggle("active", k === slideIdx));
+        dots.forEach((d, k) => d.classList.toggle("active", k === slideIdx));
+      };
+      dots.forEach((d, i) => d.addEventListener("click", () => { go(i); clearInterval(slideTimer); slideTimer = setInterval(() => go(slideIdx + 1), 6000); }));
+      slideTimer = setInterval(() => go(slideIdx + 1), 6000);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("supabaseSqlBox").textContent = SUPABASE_SQL;
+      initSlider();
+      renderAuthHeader();
+      renderModuleFilters();
+      renderCourses();
+      renderTiers();
+      renderMyPage();
+
+      document.querySelectorAll(".nav-tab").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+      document.getElementById("logoLink").addEventListener("click", (e) => { e.preventDefault(); switchView("courses"); });
+      document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => closeModal(b.dataset.close)));
+
+      document.getElementById("searchForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        searchKeyword = document.getElementById("searchInput").value;
+        switchView("courses");
+        renderCourses();
+      });
+
+      document.getElementById("consultForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const cases = getCases();
+        cases.unshift({
+          caseNo: `MS-${Date.now().toString().slice(-4)}`,
+          hospital: document.getElementById("consultHospital").value.trim(),
+          riskGroup: document.getElementById("consultRiskGroup").value,
+          consultType: document.getElementById("consultType").value,
+          route: document.getElementById("consultRoute").value,
+          summary: document.getElementById("consultSummary").value.trim()
+        });
+        saveCases(cases);
+        e.target.reset();
+        toast("자문 신청이 등록되었습니다.");
+        switchView("cases");
+      });
+
+      document.getElementById("signupForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("signupId").value.trim();
+        const users = getUsers();
+        if (users.some((u) => u.id === id)) { document.getElementById("signupError").textContent = "이미 사용 중인 아이디입니다."; return; }
+        users.push({
+          id,
+          pw: document.getElementById("signupPw").value,
+          name: document.getElementById("signupName").value.trim(),
+          org: document.getElementById("signupOrg").value.trim(),
+          points: SIGNUP_BONUS,
+          totalSpent: 0,
+          orders: []
+        });
+        saveUsers(users);
+        localStorage.setItem(KEYS.currentUser, id);
+        document.getElementById("signupError").textContent = "";
+        e.target.reset();
+        closeModal("signupModal");
+        renderAuthHeader();
+        renderMyPage();
+        toast("가입 완료! 3,000P가 지급되었습니다.");
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("loginId").value.trim();
+        const pw = document.getElementById("loginPw").value;
+        const found = getUsers().find((u) => u.id === id && u.pw === pw);
+        if (!found) { document.getElementById("loginError").textContent = "아이디 또는 비밀번호를 확인해 주세요."; return; }
+        localStorage.setItem(KEYS.currentUser, found.id);
+        document.getElementById("loginError").textContent = "";
+        e.target.reset();
+        closeModal("loginModal");
+        renderAuthHeader();
+        renderMyPage();
+        toast(`${found.name}님 환영합니다.`);
+      });
+    });
+  </script>
+</body>
+</html>
