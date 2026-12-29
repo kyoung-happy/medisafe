@@ -1180,3 +1180,137 @@ alter table public.consult_cases enable row level security;`;
   </script>
 </body>
 </html>
+/* ============================================================================
+   CLASS101 SVOD 테마 단일 번들 (CSS + JS 통합)
+   - 기존 index.html을 크게 수정하지 않고 추가할 수 있는 올인원 코드
+   - [수정 포인트] 컬러를 바꾸려면 아래 CSS_TEXT의 :root 변수만 수정하세요.
+   ============================================================================ */
+(() => {
+  const CSS_TEXT = `
+    :root {
+      --c1-bg: #ffffff;
+      --c1-ink: #0c0c0c;
+      --c1-muted: #666666;
+      --c1-line: rgba(0, 0, 0, 0.08);
+      --c1-surface-alpha: rgba(0, 0, 0, 0.04);
+      --c1-svod: #ff5d00;
+      --c1-svod-grad: linear-gradient(0deg, #ff5d00 40%, #ff8d57 100%);
+      --c1-tvod: #a839fd;
+
+      --dark-green: var(--c1-ink);
+      --dark-green-2: #141414;
+      --royal-green: var(--c1-svod);
+      --royal-green-bright: #e65300;
+      --royal-yellow: var(--c1-svod);
+      --royal-yellow-soft: #fff3eb;
+      --bg: var(--c1-bg);
+      --surface: var(--c1-bg);
+      --text: var(--c1-ink);
+      --muted: var(--c1-muted);
+      --border: var(--c1-line);
+      --shadow: none;
+    }
+
+    html, body {
+      background: var(--c1-bg);
+      color: var(--c1-ink);
+      letter-spacing: -0.012em;
+      padding-bottom: 76px;
+      overflow-x: hidden;
+    }
+
+    .container { max-width: 1184px; padding-left: 20px; padding-right: 20px; }
+    .site-header { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--c1-line); }
+    .brand-mark { background: var(--c1-svod) !important; color: #ffffff !important; border-radius: 8px; }
+    .search-form { border: 1px solid var(--c1-line); background: var(--c1-surface-alpha); border-radius: 8px; }
+    .search-form button { background: var(--c1-ink); color: #ffffff; }
+    .btn-primary { background: var(--c1-svod-grad); color: #ffffff; border-radius: 8px; }
+    .btn-yellow { background: var(--c1-tvod); color: #ffffff; border-radius: 8px; }
+
+    .site-nav { background: var(--c1-bg); border-bottom: 1px solid var(--c1-line); }
+    .nav-tab { background: transparent; color: var(--c1-muted); border: none; border-bottom: 2px solid transparent; border-radius: 0; }
+    .nav-tab.active { background: transparent; color: var(--c1-ink); border-bottom-color: var(--c1-svod); }
+
+    .hero-section { background: var(--c1-bg); padding-top: 20px; }
+    .slider-wrapper { border-radius: 12px; overflow: hidden; }
+    .slide-tag { background: var(--c1-svod); color: #ffffff; }
+    .slide-overlay h1 {
+      background: linear-gradient(90deg, #ffffff 0%, #ffd7be 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .course-card, .tier-card, .card { border: none; box-shadow: none; background: transparent; }
+    .card { background: var(--c1-surface-alpha); border-radius: 12px; }
+    .course-thumb { border-radius: 8px; aspect-ratio: 16 / 9; }
+    .module-pill { background: var(--c1-surface-alpha); color: var(--c1-svod); border-radius: 4px; }
+    .filter-chip.active { background: var(--c1-ink); color: #ffffff; border-color: var(--c1-ink); }
+
+    .c1-floating-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+      background: rgba(255, 255, 255, 0.96); border-top: 1px solid var(--c1-line); backdrop-filter: blur(10px);
+    }
+    .c1-floating-inner {
+      max-width: 1184px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .c1-floating-copy strong { color: var(--c1-svod); font-size: 0.98rem; }
+    .c1-floating-copy span { display: block; font-size: 0.82rem; color: var(--c1-muted); }
+    .c1-floating-cta {
+      border: none; border-radius: 12px; padding: 12px 22px;
+      font-weight: 800; color: #ffffff; background: var(--c1-svod-grad); cursor: pointer; white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      .c1-floating-inner { flex-direction: column; align-items: stretch; }
+      .c1-floating-cta { width: 100%; }
+    }
+  `;
+
+  const mount = () => {
+    if (!document.getElementById("c1SvodStyle")) {
+      const style = document.createElement("style");
+      style.id = "c1SvodStyle";
+      style.textContent = CSS_TEXT;
+      document.head.appendChild(style);
+    }
+
+    const headerInner = document.querySelector(".header-inner");
+    const brand = headerInner?.querySelector(".brand");
+    if (brand && !document.getElementById("c1ModeBadge")) {
+      const badge = document.createElement("span");
+      badge.id = "c1ModeBadge";
+      badge.textContent = "구독 SVOD";
+      badge.style.cssText =
+        "font-weight:800;font-size:0.9rem;color:#ff5d00;padding:4px 10px;border-radius:999px;background:rgba(255,93,0,0.1);";
+      brand.insertAdjacentElement("afterend", badge);
+    }
+
+    if (!document.getElementById("c1FloatingBar")) {
+      const bar = document.createElement("div");
+      bar.id = "c1FloatingBar";
+      bar.className = "c1-floating-bar";
+      bar.innerHTML = `
+        <div class="c1-floating-inner">
+          <div class="c1-floating-copy">
+            <strong>MediSafe 구독(SVOD) · 20차시 + 자문 연계</strong>
+            <span>기관 10% 부담 참고 구조 · 가입 시 3,000P 지급</span>
+          </div>
+          <button type="button" class="c1-floating-cta" id="c1FloatingCta">장바구니·구독 보기</button>
+        </div>
+      `;
+      document.body.appendChild(bar);
+      document.getElementById("c1FloatingCta")?.addEventListener("click", () => {
+        document.getElementById("hdrCartBtn")?.click();
+      });
+    }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mount);
+  } else {
+    mount();
+  }
+})();
